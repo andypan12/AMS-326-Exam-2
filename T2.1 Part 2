@@ -1,0 +1,70 @@
+import math
+
+# n values
+n_values = list(range(5, 101, 5))
+
+# Replace these with your computed roots from part (1)
+x_values = [
+1.780,1.884,1.938,1.972,1.997,2.016,2.031,2.044,2.054,2.063,
+2.071,2.078,2.084,2.090,2.095,2.100,2.104,2.108,2.111,2.115
+]
+
+# Build matrices for normal equations
+A = []
+b = []
+
+for i in range(len(n_values)):
+    ln = math.log(n_values[i])
+    A.append([ln, ln**2, ln**3])
+    b.append(x_values[i] - 1)
+
+# Compute A^T A
+ATA = [[0]*3 for _ in range(3)]
+
+for i in range(3):
+    for j in range(3):
+        s = 0
+        for k in range(len(A)):
+            s += A[k][i]*A[k][j]
+        ATA[i][j] = s
+
+# Compute A^T b
+ATb = [0]*3
+
+for i in range(3):
+    s = 0
+    for k in range(len(A)):
+        s += A[k][i]*b[k]
+    ATb[i] = s
+
+# Gaussian elimination
+def solve3(A, b):
+    n = 3
+
+    for i in range(n):
+        pivot = A[i][i]
+
+        for j in range(i, n):
+            A[i][j] /= pivot
+        b[i] /= pivot
+
+        for k in range(i+1, n):
+            factor = A[k][i]
+            for j in range(i, n):
+                A[k][j] -= factor*A[i][j]
+            b[k] -= factor*b[i]
+
+    x = [0]*n
+
+    for i in range(n-1, -1, -1):
+        x[i] = b[i]
+        for j in range(i+1, n):
+            x[i] -= A[i][j]*x[j]
+
+    return x
+
+a1, a2, a3 = solve3(ATA, ATb)
+
+print("a1 =", a1)
+print("a2 =", a2)
+print("a3 =", a3)
